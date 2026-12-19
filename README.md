@@ -2,13 +2,6 @@
 
 Projeto de estudo de Python com FastAPI.
 
-## Pré-requisitos
-
-- macOS (testado em Apple Silicon)
-- [Homebrew](https://brew.sh)
-
-O projeto não usa o Python que vem com o macOS (`/usr/bin/python3`, 3.9.6), e o setup abaixo não altera essa instalação.
-
 ## Stack e versões
 
 | Ferramenta | Versão |
@@ -24,23 +17,19 @@ O projeto não usa o Python que vem com o macOS (`/usr/bin/python3`, 3.9.6), e o
 
 ### 1. Instalar o uv
 
-Pode rodar de qualquer pasta. Só precisa ser feito uma vez por máquina.
-
 ```bash
-brew install uv
+brew install uv # Instalação com Home Brew (MacOS)
 ```
 
 Instala o [uv](https://docs.astral.sh/uv/) no sistema (`/opt/homebrew/bin/uv`). O uv gerencia três coisas: versões do Python, ambientes virtuais e pacotes. Ele substitui o uso separado de `pyenv`, `venv` e `pip`.
 
 ### 2. Instalar o Python 3.14
 
-Pode rodar de qualquer pasta. Só precisa ser feito uma vez por máquina.
-
 ```bash
 uv python install 3.14
 ```
 
-Baixa o CPython 3.14 para `~/.local/share/uv/python/`. Essa instalação é independente do Python do macOS e não substitui o `python3` do sistema.
+Baixa o CPython 3.14 para `~/.local/share/uv/python/`. Essa instalação é independente do Python e não substitui o `python3` do sistema, caso do MacOS.
 
 ### 3. Criar o ambiente virtual
 
