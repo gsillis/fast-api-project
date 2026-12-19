@@ -1,0 +1,41 @@
+# Ambiente virtual
+.venv/
+venv/
+env/
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Bytecode e cache do Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Banco de dados local
+*.db
+*.sqlite
+*.sqlite3
+
+# Testes, cobertura e caches de ferramentas
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Build e empacotamento
+build/
+dist/
+*.egg-info/
+
+# Logs
+*.log
+
+# Editor e sistema
+.vscode/
+.idea/
+.DS_Store
