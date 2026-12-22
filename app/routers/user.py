@@ -16,9 +16,6 @@ async def get_users(
    ):
    
    users = await repository.list_users()
-
-   if not users:
-     raise HTTPException(status_code=404, detail="No users found")
    
    return users
 
