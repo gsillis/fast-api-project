@@ -2,7 +2,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.model import user
-from app.model.user import User
+from app.model.user import User, CreateAndUpdateUser
 from app.data_base.user_repository import UserRepository
 from app.dependencies import get_client_repository
 
@@ -12,10 +12,10 @@ router = APIRouter(
 
 @router.get("/", response_model=list[User])
 async def get_users(
-   client_repository: Annotated[UserRepository, Depends(get_client_repository)]
+   repository: Annotated[UserRepository, Depends(get_client_repository)]
    ):
    
-   users = await client_repository.list_users()
+   users = await repository.list_users()
 
    if not users:
      raise HTTPException(status_code=404, detail="No users found")
@@ -25,15 +25,53 @@ async def get_users(
 @router.get("/{user_id}", response_model=User | None)
 async def get_user_by_id(
    user_id: int,
-   client_repository: Annotated[UserRepository, Depends(get_client_repository)]
+   repository: Annotated[UserRepository, Depends(get_client_repository)]
    ):
 
-   user = await client_repository.get_user_by_id(user_id)
+   user = await repository.get_user_by_id(user_id)
 
    if not user:
      raise HTTPException(status_code=404, detail="User not found")
     
    return user
+
+@router.post("/", response_model=User, status_code=201)
+async def create_user(
+   user_data: CreateAndUpdateUser,
+   repository: Annotated[UserRepository, Depends(get_client_repository)]
+   ):
+
+   new_user = await repository.create_user(user_data)
+
+   if not new_user:
+    raise HTTPException(status_code=400, detail="Failed to create user")
+
+   return new_user
+
+@router.put("/{user_id}", response_model=User | None)
+async def update_user(
+   user_id: int,
+   user_data: CreateAndUpdateUser,
+   repository: Annotated[UserRepository, Depends(get_client_repository)]
+   ):
+
+   updated_user = await repository.update_user(user_id, user_data)
+
+   if not updated_user:
+     raise HTTPException(status_code=404, detail="User not found")
+
+   return updated_user
+
+@router.delete("/{user_id}", status_code=204)
+async def delete_user(
+   user_id: int,
+   repository: Annotated[UserRepository, Depends(get_client_repository)]
+   ):
+
+   deleted = await repository.delete_user(user_id)
+
+   if not deleted:
+     raise HTTPException(status_code=404, detail="User not found")
 
 
 # Sobre o async e await abordado no curso juntamente com SQlite3:
