@@ -1,16 +1,26 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
-
-from app.model import user
+from fastapi.requests import Request
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
 from app.model.user import User, CreateAndUpdateUser
 from app.data_base.user_repository import UserRepository
 from app.dependencies import get_client_repository
+from pathlib import Path
 
-router = APIRouter(
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
+
+api_router = APIRouter(
+    prefix="/api/users"
+)
+
+front_router = APIRouter(
     prefix="/users"
 )
 
-@router.get("/", response_model=list[User])
+@api_router.get("/", response_model=list[User])
 async def get_users(
    repository: Annotated[UserRepository, Depends(get_client_repository)]
    ):
@@ -19,7 +29,7 @@ async def get_users(
    
    return users
 
-@router.get("/{user_id}", response_model=User | None)
+@api_router.get("/{user_id}", response_model=User | None)
 async def get_user_by_id(
    user_id: int,
    repository: Annotated[UserRepository, Depends(get_client_repository)]
@@ -32,7 +42,7 @@ async def get_user_by_id(
     
    return user
 
-@router.post("/", response_model=User, status_code=201)
+@api_router.post("/", response_model=User, status_code=201)
 async def create_user(
    user_data: CreateAndUpdateUser,
    repository: Annotated[UserRepository, Depends(get_client_repository)]
@@ -45,7 +55,7 @@ async def create_user(
 
    return new_user
 
-@router.put("/{user_id}", response_model=User | None)
+@api_router.put("/{user_id}", response_model=User | None)
 async def update_user(
    user_id: int,
    user_data: CreateAndUpdateUser,
@@ -59,7 +69,7 @@ async def update_user(
 
    return updated_user
 
-@router.delete("/{user_id}", status_code=204)
+@api_router.delete("/{user_id}", status_code=204)
 async def delete_user(
    user_id: int,
    repository: Annotated[UserRepository, Depends(get_client_repository)]
@@ -70,6 +80,21 @@ async def delete_user(
    if not deleted:
      raise HTTPException(status_code=404, detail="User not found")
 
+@front_router.get("/", response_class=HTMLResponse)
+async def list_users(
+    request: Request,
+    repository: Annotated[UserRepository, Depends(get_client_repository)] #TODO: mudar para assinatura do metodo para get_user_repository()
+):
+    users = await repository.list_users()
+
+    return templates.TemplateResponse(
+       request,
+        "clientes.html",
+        {
+            "request": request,
+            "clientes": users
+        }
+    )
 
 # Sobre o async e await abordado no curso juntamente com SQlite3:
 # A biblioteca sqlite3 não é assíncrona, então o uso de async e await aqui é apenas 

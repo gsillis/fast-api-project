@@ -18,7 +18,8 @@ app = FastAPI(
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
-app.include_router(user.router)
+app.include_router(user.api_router)
+app.include_router(user.front_router)
 
 @app.get("/health")
 async def health_check():
