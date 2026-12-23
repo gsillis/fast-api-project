@@ -96,6 +96,26 @@ async def list_users(
         }
     )
 
+@front_router.get("/{user_id}", response_class=HTMLResponse)
+async def get_user_detail(
+    user_id: int,
+    request: Request,
+    repository: Annotated[UserRepository, Depends(get_client_repository)]
+):
+    user = await repository.get_user_by_id(user_id)
+
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    return templates.TemplateResponse(
+        request,
+        "clientes-form.html",
+        {
+            "request": request,
+            "cliente": user
+        }
+    )
+
 # Sobre o async e await abordado no curso juntamente com SQlite3:
 # A biblioteca sqlite3 não é assíncrona, então o uso de async e await aqui é apenas 
 # para manter a consistência com o FastAPI, que é assíncrono. 
