@@ -1,6 +1,14 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates # é um mecanismo de template web para Python
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from app.routers import user
+
+BASE_DIR = Path(__file__).resolve().parent
+
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
+
 
 app = FastAPI(
     title="Tech Log Solutions",
@@ -8,26 +16,21 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+
 app.include_router(user.router)
 
-# O código abaixo está comentado, pois é apenas um exemplo usado no inicio do curso
-# @app.get("/")
-# async def health_check():
-#     return {"message : ok"}
+@app.get("/health")
+async def health_check():
+    return {"message": "ok"}
 
-# retorna uma página html
-# @app.get("/front", response_class=HTMLResponse)
-# async def front():
-#     html_content = """
-#     <!DOCTYPE html>
-#     <html>
-#         <head>
-#             <title>Tech Log Solutions</title>
-#         </head>
-#         <body>
-#             <h1>Welcome to Tech Log Solutions CRM</h1>
-#             <p>This is the front page of the CRM application.</p>
-#         </body>
-#     </html>
-#     """
-#     return HTMLResponse(content=html_content, status_code=200)
+@app.get("/", response_class=HTMLResponse)
+async def front_page(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "index.html",  
+        {
+            "title": "Tech Log Solutions", 
+            "description": "CRM para Tech Log Solutions", 
+            "versao": "1.0.0"
+        })
