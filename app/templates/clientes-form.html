@@ -4,7 +4,7 @@
 
 {% block conteudo %}
 <div class="container">
-    <h1>{{ 'Editar' if cliente else 'Cadastrar Novo' }} Cliente {{cliente_id}}</h1>
+    <h1>{{ 'Editar' if cliente else 'Cadastrar Novo' }} Cliente {{cliente.id_}}</h1>
     
     <form id="formCliente" class="form-cliente">
         <div class="form-group">
@@ -24,7 +24,7 @@
         
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">{{ 'Atualizar' if cliente else 'Cadastrar' }} Cliente</button>
-            <a href="/clientes" class="btn btn-secondary">Cancelar</a>
+            <a href="/users" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>
 </div>
@@ -44,7 +44,7 @@ document.getElementById('formCliente').addEventListener('submit', async (e) => {
     };
     
     try {
-        const url = isEdit ? `/api/users/${clienteId}` : '/api/users/';
+        const url = isEdit ? `/api/users/${clienteId}` : '/api/users';
         const method = isEdit ? 'PUT' : 'POST';
         
         const response = await fetch(url, {

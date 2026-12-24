@@ -96,6 +96,19 @@ async def list_users(
         }
     )
 
+@front_router.get("/create", response_class=HTMLResponse)
+async def create_user_form(
+    request: Request
+):
+    return templates.TemplateResponse(
+        request,
+        "clientes-form.html",
+        {
+            "request": request,
+            "cliente": None
+        }
+    )
+
 @front_router.get("/{user_id}", response_class=HTMLResponse)
 async def get_user_detail(
     user_id: int,
@@ -115,7 +128,6 @@ async def get_user_detail(
             "cliente": user
         }
     )
-
 # Sobre o async e await abordado no curso juntamente com SQlite3:
 # A biblioteca sqlite3 não é assíncrona, então o uso de async e await aqui é apenas 
 # para manter a consistência com o FastAPI, que é assíncrono. 
