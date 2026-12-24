@@ -137,3 +137,27 @@ source .venv/bin/activate
 ```bash
 uv pip install -r requirements.txt
 ```
+
+## Aprendizados sobre o FastAPI
+
+### Ordem de declaração das rotas
+
+O FastAPI testa as rotas na ordem em que foram declaradas e usa a primeira que combina com a URL. Por isso, declare rotas fixas antes de rotas com parâmetros:
+
+```python
+@front_router.get("/create")  # fixa: vem primeiro
+async def create_user_form(): ...
+
+@front_router.get("/{user_id}")  # com parâmetro: vem depois
+async def get_user_detail(user_id: int): ...
+```
+
+Na ordem inversa, `/users/create` combina com `/users/{user_id}`. O FastAPI tenta converter `"create"` para `int` e retorna 422:
+
+```json
+{"detail":[{"type":"int_parsing","loc":["path","user_id"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"create"}]}
+```
+
+Em erros 422, o campo `loc` mostra onde a validação falhou. Aqui, `["path", "user_id"]` indica o parâmetro `user_id` da URL.
+
+Documentação oficial: [Path Parameters: Order matters](https://fastapi.tiangolo.com/tutorial/path-params/#order-matters).
