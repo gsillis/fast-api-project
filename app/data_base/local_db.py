@@ -25,9 +25,9 @@ class LocalDB():
         with self.connect() as connection:
             cursor = connection.cursor()
 
-            # Comando SQL para criar a tabela users caso ela não exista
+            # Comando SQL para criar a tabela clients caso ela não exista
             cursor.execute('''
-                CREATE TABLE IF NOT EXISTS users (
+                CREATE TABLE IF NOT EXISTS clients (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT NOT NULL,
                     email TEXT NOT NULL UNIQUE,

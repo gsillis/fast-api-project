@@ -24,7 +24,7 @@
         
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">{{ 'Atualizar' if cliente else 'Cadastrar' }} Cliente</button>
-            <a href="/users" class="btn btn-secondary">Cancelar</a>
+            <a href="/clients" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>
 </div>
@@ -44,7 +44,7 @@ document.getElementById('formCliente').addEventListener('submit', async (e) => {
     };
     
     try {
-        const url = isEdit ? `/api/users/${clienteId}` : '/api/users';
+        const url = isEdit ? `/api/clients/${clienteId}` : '/api/clients';
         const method = isEdit ? 'PUT' : 'POST';
         
         const response = await fetch(url, {
@@ -58,7 +58,7 @@ document.getElementById('formCliente').addEventListener('submit', async (e) => {
         if (response.ok) {
             mostrarToast(`Cliente ${isEdit ? 'atualizado' : 'cadastrado'} com sucesso!`, 'success');
             setTimeout(() => {
-                window.location.href = '/users';
+                window.location.href = '/clients';
             }, 1500);
         } else {
             const error = await response.json();

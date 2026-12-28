@@ -3,7 +3,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates # é um mecanismo de template web para Python
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
-from app.routers import user, login
+from app.routers import client, login
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -18,8 +18,8 @@ app = FastAPI(
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
-app.include_router(user.api_router)
-app.include_router(user.front_router)
+app.include_router(client.api_router)
+app.include_router(client.front_router)
 app.include_router(login.router)
 
 @app.get("/health")

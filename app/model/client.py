@@ -1,12 +1,12 @@
 from pydantic import BaseModel
 
-class User(BaseModel):
+class Client(BaseModel):
     id_: int
     name: str
     email: str
     phone: str
 
-class CreateAndUpdateUser(BaseModel):
+class CreateAndUpdateClient(BaseModel):
     name: str
     email: str
     phone: str
