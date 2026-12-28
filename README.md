@@ -161,3 +161,26 @@ Na ordem inversa, `/users/create` combina com `/users/{user_id}`. O FastAPI tent
 Em erros 422, o campo `loc` mostra onde a validação falhou. Aqui, `["path", "user_id"]` indica o parâmetro `user_id` da URL.
 
 Documentação oficial: [Path Parameters: Order matters](https://fastapi.tiangolo.com/tutorial/path-params/#order-matters).
+
+### Modelo externo e modelo do banco
+
+O modelo externo não precisa ter a senha. Quem tem a senha é o modelo que lida com o banco:
+
+| Modelo | Uso | Tem a senha? |
+|---|---|---|
+| `User` | Externo: circula pela aplicação e pode sair em respostas da API | Não |
+| `UserInDB` | Interno: representa o usuário como está salvo no banco | Sim, como hash |
+
+```python
+class User(BaseModel):
+    id_: int
+    name: str
+    email: str
+
+class UserInDB(User):  # herda os campos de User e acrescenta o hash
+    password_hash: str
+```
+
+Se a senha ficasse no `User`, bastaria uma rota devolver esse modelo para expô-la. Além disso, todo lugar que cria um `User` teria que informar a senha, mesmo sem precisar dela. Quando ela falta, o Pydantic lança `ValidationError: password_hash Field required`.
+
+Documentação oficial: [Extra Models: Multiple models](https://fastapi.tiangolo.com/tutorial/extra-models/#multiple-models).
