@@ -1,7 +1,7 @@
 from app.data_base.local_db import LocalDB
 from app.model.client import Client, CreateAndUpdateClient
 
-class ClientRepository():
+class ClientRepository:
     def __init__(self, database: LocalDB):
         self.db = database
 

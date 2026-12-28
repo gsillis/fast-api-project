@@ -5,6 +5,9 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from pathlib import Path
 
+from app.data_base.user_repository import UserRepository
+from app.dependencies import get_user_repository
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
@@ -27,10 +30,16 @@ async def login_page(request: Request):
     )
 
 @router.post("/")
-async def login(request: Request, email=Form(...), password=Form(...)):
-   # apenas para fins de testes iniciais
+async def login(
+   request: Request, 
+   user_repository: Annotated[UserRepository, Depends(get_user_repository)],
+   email=Form(...), 
+   password=Form(...),
+   ):
+
+   user = await user_repository.search_user_by_email_and_password(email, password)
    
-   if email == "admin@techlog.com" and password == "admin":
+   if user:
     response = RedirectResponse(url="/", status_code=302)
     response.set_cookie(key="session_token", value="token123", httponly=True)
     return response
