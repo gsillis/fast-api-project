@@ -1,9 +1,10 @@
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates # é um mecanismo de template web para Python
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 from app.routers import client, login, register
+from app.middleware.authentication_middleware import AuthenticationMiddleware
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -17,6 +18,7 @@ app = FastAPI(
 )
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+app.add_middleware(AuthenticationMiddleware)
 
 app.include_router(client.api_router)
 app.include_router(client.front_router)
@@ -37,3 +39,9 @@ async def front_page(request: Request):
             "description": "CRM para Tech Log Solutions", 
             "versao": "1.0.0"
         })
+
+@app.get("/logout")
+async def logout():
+    response = RedirectResponse(url="/login", status_code=303)
+    response.delete_cookie(key="session_token")
+    return response

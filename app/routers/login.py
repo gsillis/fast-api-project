@@ -41,7 +41,7 @@ async def login(
    
    if user:
     response = RedirectResponse(url="/", status_code=302)
-    response.set_cookie(key="session_token", value="token123", httponly=True)
+    response.set_cookie(key="session_token", value="token_senha", httponly=True)
     return response
 
    return templates.TemplateResponse(
